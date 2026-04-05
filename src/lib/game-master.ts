@@ -1460,10 +1460,15 @@ export async function generateAIBadgeSignupBatch(
         const decision = decisions[String(info.seat)];
         parsedByPlayer[info.playerId] = decision === true;
       }
+      for (const player of players) {
+        if (player.role === "Seer") {
+          parsedByPlayer[player.playerId] = true;
+        }
+      }
     } catch {
       // 解析失败，默认所有人不上警
       for (const player of players) {
-        parsedByPlayer[player.playerId] = false;
+        parsedByPlayer[player.playerId] = player.role === "Seer";
       }
     }
   } catch (error) {
@@ -1481,7 +1486,7 @@ export async function generateAIBadgeSignupBatch(
 
     // 出错时默认所有人不上警
     for (const player of players) {
-      parsedByPlayer[player.playerId] = false;
+      parsedByPlayer[player.playerId] = player.role === "Seer";
     }
   }
 

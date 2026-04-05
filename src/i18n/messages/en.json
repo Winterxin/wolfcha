@@ -991,6 +991,8 @@
         "candidateNote": "Note: Only candidates speak in this phase. Non-candidates ({list}) will not speak.",
         "emptyCandidateNote": "Note: Candidate list is empty (unusual). Only respond based on visible speech records; do not speculate about non-speakers."
       },
+      "seerMustClaimNoCheck": "Seer hard rule:\nYou are the Seer, and you are already running for sheriff.\nYou must explicitly claim Seer. Do not hide your role or vaguely say you have information.\nIf you do not yet have a reportable check result, you must still clearly state that you are the Seer and currently have no check to report.",
+      "seerMustClaimWithCheck": "Seer hard rule:\nYou are the Seer, and you are already running for sheriff.\nYou must explicitly claim Seer. Do not hide your role or vaguely say you have information.\nYou must report your check result in the campaign speech, at minimum your latest check: Seat {seat} {name} is {result}.",
       "roleHints": {
         "werewolf": "You are a werewolf. Blend in as a villager; deflect suspicion subtly without overdoing it.",
         "seer": "You are the seer. You can reveal your role or stay hidden for now."

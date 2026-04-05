@@ -50,6 +50,23 @@ type DaySpeechRuntime = {
 export class DaySpeechPhase extends GamePhase {
   private isMovingToNextSpeaker = false;
 
+  private buildSeerSheriffHardRule(state: GameState, player: Player): string | null {
+    if (state.phase !== "DAY_BADGE_SPEECH" || player.role !== "Seer") return null;
+
+    const { t } = getI18n();
+    const latestCheck = (state.nightActions.seerHistory || []).at(-1);
+    if (!latestCheck) {
+      return t("prompts.daySpeech.seerMustClaimNoCheck");
+    }
+
+    const targetPlayer = state.players.find((p) => p.seat === latestCheck.targetSeat);
+    return t("prompts.daySpeech.seerMustClaimWithCheck", {
+      seat: latestCheck.targetSeat + 1,
+      name: targetPlayer?.displayName ?? "",
+      result: latestCheck.isWolf ? t("promptUtils.gameContext.seerResultWolf") : t("promptUtils.gameContext.seerResultGood"),
+    });
+  }
+
   private resolveSpeechDirection(state: GameState, startSeat: number | null): "clockwise" | "counterclockwise" {
     if (startSeat === null) return "clockwise";
     const sheriffSeat = state.badge.holderSeat;
@@ -174,6 +191,7 @@ export class DaySpeechPhase extends GamePhase {
       : isPkSpeech
         ? t("prompts.daySpeech.campaign.pk")
         : "";
+    const seerSheriffHardRule = this.buildSeerSheriffHardRule(state, player);
 
     // Get role-specific strategy tips
     const roleKnowHow = getRoleKnowHow(player.role);
@@ -200,7 +218,8 @@ export class DaySpeechPhase extends GamePhase {
       ? "\n" + t("prompts.daySpeech.task.lastWordsWerewolfStrategy")
       : "";
     
-    const taskSection = t("prompts.daySpeech.task.section", { taskLine, campaignRequirements: campaignRequirements ? "\n" + campaignRequirements : "" }) + lastWordsStrategy;
+    const campaignRuleText = [campaignRequirements, seerSheriffHardRule].filter(Boolean).join("\n");
+    const taskSection = t("prompts.daySpeech.task.section", { taskLine, campaignRequirements: campaignRuleText ? "\n" + campaignRuleText : "" }) + lastWordsStrategy;
     const roleHintLine = isWolfRole(player.role) ? t("prompts.daySpeech.roleHints.werewolf") : player.role === "Seer" ? t("prompts.daySpeech.roleHints.seer") : "";
     const guidelinesSection = isGenshinMode
       ? t("prompts.daySpeech.guidelines.genshin")
