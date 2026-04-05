@@ -67,6 +67,28 @@ export class DaySpeechPhase extends GamePhase {
     });
   }
 
+  private buildWolfSheriffCounterclaimRule(state: GameState, player: Player): string | null {
+    if (state.phase !== "DAY_BADGE_SPEECH") return null;
+    if (!isWolfRole(player.role)) return null;
+
+    const designatedSeat = state.badge.fakeSeerWolfSeat;
+    if (player.seat === designatedSeat) {
+      const alivePlayers = state.players.filter((p) => p.alive && p.playerId !== player.playerId);
+      const fakeCheckTarget =
+        alivePlayers.find((p) => !isWolfRole(p.role) && p.role !== "Seer") ??
+        alivePlayers.find((p) => !isWolfRole(p.role)) ??
+        alivePlayers[0];
+
+      if (!fakeCheckTarget) {
+        return "【狼人强制规则】你是本局唯一指定悍跳预言家的狼人。你必须上警并明确跳预言家，给出一份看起来合理的假查验结果。";
+      }
+
+      return `【狼人强制规则】你是本局唯一指定悍跳预言家的狼人。你必须在警长竞选发言中明确跳预言家，并保持这个身份口径稳定。\n你必须至少报出一条假查验结果。建议优先报：${fakeCheckTarget.seat + 1}号 ${fakeCheckTarget.displayName} 是好人。`;
+    }
+
+    return "【狼人协同规则】本局已经有另一只狼人被指定为悍跳预言家。你可以按自己判断选择是否上警，但如果你上警，不能再跳预言家。";
+  }
+
   private resolveSpeechDirection(state: GameState, startSeat: number | null): "clockwise" | "counterclockwise" {
     if (startSeat === null) return "clockwise";
     const sheriffSeat = state.badge.holderSeat;
@@ -192,6 +214,7 @@ export class DaySpeechPhase extends GamePhase {
         ? t("prompts.daySpeech.campaign.pk")
         : "";
     const seerSheriffHardRule = this.buildSeerSheriffHardRule(state, player);
+    const wolfSheriffCounterclaimRule = this.buildWolfSheriffCounterclaimRule(state, player);
 
     // Get role-specific strategy tips
     const roleKnowHow = getRoleKnowHow(player.role);
@@ -218,7 +241,7 @@ export class DaySpeechPhase extends GamePhase {
       ? "\n" + t("prompts.daySpeech.task.lastWordsWerewolfStrategy")
       : "";
     
-    const campaignRuleText = [campaignRequirements, seerSheriffHardRule].filter(Boolean).join("\n");
+    const campaignRuleText = [campaignRequirements, seerSheriffHardRule, wolfSheriffCounterclaimRule].filter(Boolean).join("\n");
     const taskSection = t("prompts.daySpeech.task.section", { taskLine, campaignRequirements: campaignRuleText ? "\n" + campaignRuleText : "" }) + lastWordsStrategy;
     const roleHintLine = isWolfRole(player.role) ? t("prompts.daySpeech.roleHints.werewolf") : player.role === "Seer" ? t("prompts.daySpeech.roleHints.seer") : "";
     const guidelinesSection = isGenshinMode

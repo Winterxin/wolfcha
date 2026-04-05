@@ -4,6 +4,7 @@ import { useCallback, useRef } from "react";
 import { useAtom } from "jotai";
 import { getI18n } from "@/i18n/translator";
 import type { GameState, Player } from "@/types/game";
+import { isWolfRole } from "@/types/game";
 import { gameStateAtom } from "@/store/game-machine";
 import {
   transitionPhase,
@@ -84,6 +85,19 @@ export function useBadgePhase(
   gameStateRef.current = gameState;
   // Prevent concurrent AI signup runs
   const aiSignupPromiseRef = useRef<Promise<GameState> | null>(null);
+
+  const pickDesignatedFakeSeerWolfSeat = useCallback((state: GameState): number | null => {
+    const human = state.players.find((p) => p.isHuman && p.alive);
+    const realSeer = state.players.find((p) => p.role === "Seer" && p.alive);
+    if (!human || !realSeer) return null;
+    if (isWolfRole(human.role)) return null;
+
+    const aliveWolves = state.players.filter((p) => p.alive && isWolfRole(p.role));
+    if (aliveWolves.length === 0) return null;
+
+    const index = (state.day + realSeer.seat + human.seat) % aliveWolves.length;
+    return aliveWolves[index]?.seat ?? null;
+  }, []);
 
   /** 生成警长投票详情 */
   const generateBadgeVoteDetails = useCallback((
@@ -313,11 +327,15 @@ export function useBadgePhase(
       setIsWaitingForAI(true);
       try {
         const results = await generateAIBadgeSignupBatch(baseState, pendingAI);
+        const designatedFakeSeer = typeof baseState.badge.fakeSeerWolfSeat === "number"
+          ? pendingAI.find((p) => p.seat === baseState.badge.fakeSeerWolfSeat)
+          : null;
         const latestState = gameStateRef.current ?? baseState;
         const mergedSignup = {
           ...latestState.badge.signup,
           ...baseState.badge.signup,
           ...results,
+          ...(designatedFakeSeer ? { [designatedFakeSeer.playerId]: true } : {}),
         };
         const nextState: GameState = {
           ...latestState,
@@ -345,12 +363,14 @@ export function useBadgePhase(
   const startBadgeSignupPhase = useCallback(async (state: GameState) => {
     const texts = getTexts();
     let currentState = transitionPhase(state, "DAY_BADGE_SIGNUP");
+    const fakeSeerWolfSeat = pickDesignatedFakeSeerWolfSeat(currentState);
     currentState = {
       ...currentState,
       currentSpeakerSeat: null,
       daySpeechStartSeat: null,
       badge: {
         ...currentState.badge,
+        fakeSeerWolfSeat,
         signup: {},
         candidates: [],
       },
@@ -369,7 +389,7 @@ export function useBadgePhase(
     }
 
     void resolveAIBadgeSignup(currentState);
-  }, [setGameState, clearDialogue, resolveAIBadgeSignup]);
+  }, [setGameState, clearDialogue, pickDesignatedFakeSeerWolfSeat, resolveAIBadgeSignup]);
 
   /** 报名结束后检查是否开始发言 */
   const maybeStartBadgeSpeechAfterSignup = useCallback(async (state: GameState) => {

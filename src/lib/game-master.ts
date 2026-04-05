@@ -150,6 +150,7 @@ export function createInitialGameState(): GameState {
     badge: {
       holderSeat: null,
       candidates: [],
+      fakeSeerWolfSeat: null,
       signup: {},
       votes: {},
       allVotes: {},
@@ -1464,11 +1465,14 @@ export async function generateAIBadgeSignupBatch(
         if (player.role === "Seer") {
           parsedByPlayer[player.playerId] = true;
         }
+        if (player.seat === state.badge.fakeSeerWolfSeat) {
+          parsedByPlayer[player.playerId] = true;
+        }
       }
     } catch {
       // 解析失败，默认所有人不上警
       for (const player of players) {
-        parsedByPlayer[player.playerId] = player.role === "Seer";
+        parsedByPlayer[player.playerId] = player.role === "Seer" || player.seat === state.badge.fakeSeerWolfSeat;
       }
     }
   } catch (error) {
@@ -1486,7 +1490,7 @@ export async function generateAIBadgeSignupBatch(
 
     // 出错时默认所有人不上警
     for (const player of players) {
-      parsedByPlayer[player.playerId] = player.role === "Seer";
+      parsedByPlayer[player.playerId] = player.role === "Seer" || player.seat === state.badge.fakeSeerWolfSeat;
     }
   }
 

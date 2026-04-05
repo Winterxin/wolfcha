@@ -163,6 +163,7 @@ export interface GameState {
   badge: {
     holderSeat: number | null;
     candidates: number[];
+    fakeSeerWolfSeat?: number | null;
     signup: Record<string, boolean>;
     votes: Record<string, number>;
     allVotes: Record<string, number>;

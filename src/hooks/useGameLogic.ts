@@ -1769,6 +1769,9 @@ export function useGameLogic() {
     setInputText("");
 
     const currentState = addPlayerMessage(gameStateRef.current, humanPlayer.playerId, speech);
+    // Keep the ref synchronized immediately so finishing the turn right after sending
+    // still lets the next AI speaker see the freshly added human speech.
+    gameStateRef.current = currentState;
     setGameState(currentState);
   }, [inputText, humanPlayer, setGameState]);
 
