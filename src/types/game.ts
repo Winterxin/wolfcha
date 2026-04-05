@@ -258,18 +258,19 @@ export const MODEL_IDS = {
     deepseek: "deepseek-v3.2",
   },
   tokendance: {
-    minimaxM27: "minimax-m2.7",
-    qwen3Max: "qwen3-max",
-    glm5: "glm-5",
-    kimiK25: "kimi-k2.5",
-    deepseekV32: "deepseek-v3.2",
+    gpt5CodexMini: "gpt-5-codex-mini",
+    gpt54Mini: "gpt-5.4-mini",
+    gpt54: "gpt-5.4",
+    gpt52: "gpt-5.2",
+    gpt51CodexMini: "gpt-5.1-codex-mini",
+    gpt53CodexSpark: "gpt-5.3-codex-spark",
   },
 } as const;
 
 export const DEFAULT_MODEL_CONFIG = {
-  generator: MODEL_IDS.zenmux.geminiFlashLite,
-  summary: MODEL_IDS.zenmux.geminiFlashLite,
-  review: MODEL_IDS.zenmux.geminiFlashPreview,
+  generator: MODEL_IDS.tokendance.gpt51CodexMini,
+  summary: MODEL_IDS.tokendance.gpt51CodexMini,
+  review: MODEL_IDS.tokendance.gpt5CodexMini,
   validation: {
     zenmux: MODEL_IDS.zenmux.geminiFlashLite,
     dashscope: MODEL_IDS.dashscope.deepseek,
@@ -284,37 +285,25 @@ export const ZENMUX_VALIDATION_MODEL = DEFAULT_MODEL_CONFIG.validation.zenmux;
 export const DASHSCOPE_VALIDATION_MODEL = DEFAULT_MODEL_CONFIG.validation.dashscope;
 
 export const BUILTIN_PLAYER_MODELS: ModelRef[] = [
-  // { provider: "zenmux", model: MODEL_IDS.zenmux.deepseek },
-  // { provider: "zenmux", model: MODEL_IDS.zenmux.kimiK2 },
-  // { provider: "zenmux", model: MODEL_IDS.zenmux.qwen3Max },
-  // { provider: "zenmux", model: MODEL_IDS.zenmux.doubaoSeed },
-  { provider: "tokendance", model: MODEL_IDS.tokendance.minimaxM27, temperature: 1 },
-  { provider: "tokendance", model: MODEL_IDS.tokendance.qwen3Max },
-  { provider: "tokendance", model: MODEL_IDS.tokendance.glm5, temperature: 1 },
-  { provider: "tokendance", model: MODEL_IDS.tokendance.kimiK25 },
-  { provider: "tokendance", model: MODEL_IDS.tokendance.deepseekV32 },
-  { provider: "dashscope", model: MODEL_IDS.dashscope.deepseek },
+  { provider: "tokendance", model: MODEL_IDS.tokendance.gpt5CodexMini, reasoning: { enabled: false } },
+  { provider: "tokendance", model: MODEL_IDS.tokendance.gpt51CodexMini, reasoning: { enabled: false } },
+  { provider: "tokendance", model: MODEL_IDS.tokendance.gpt54Mini, reasoning: { enabled: false } },
 ];
 
 // Default built-in models exposed to the app when custom key is not enabled.
 // This list includes system defaults plus the small built-in player pool.
 export const AVAILABLE_MODELS: ModelRef[] = [
-  { provider: "tokendance", model: MODEL_IDS.tokendance.minimaxM27, temperature: 1 },
-  { provider: "tokendance", model: MODEL_IDS.tokendance.qwen3Max },
-  { provider: "tokendance", model: MODEL_IDS.tokendance.glm5, temperature: 1 },
-  { provider: "tokendance", model: MODEL_IDS.tokendance.kimiK25 },
-  { provider: "tokendance", model: MODEL_IDS.tokendance.deepseekV32 },
-  { provider: "dashscope", model: MODEL_IDS.dashscope.deepseek },
+  { provider: "tokendance", model: MODEL_IDS.tokendance.gpt5CodexMini, reasoning: { enabled: false } },
+  { provider: "tokendance", model: MODEL_IDS.tokendance.gpt51CodexMini, reasoning: { enabled: false } },
+  { provider: "tokendance", model: MODEL_IDS.tokendance.gpt54Mini, reasoning: { enabled: false } },
 ];
 
 // Built-in project-key models that the server may call internally.
 // These are intentionally not exposed in the custom-key model selector.
 export const PROJECT_MODELS: ModelRef[] = [
   ...AVAILABLE_MODELS,
-  { provider: "dashscope", model: MODEL_IDS.dashscope.deepseek },
-  // Generator / summary / review system models (zenmux)
-  { provider: "zenmux", model: MODEL_IDS.zenmux.geminiFlashLite },
-  { provider: "zenmux", model: MODEL_IDS.zenmux.geminiFlashPreview },
+  { provider: "tokendance", model: MODEL_IDS.tokendance.gpt51CodexMini, reasoning: { enabled: false } },
+  { provider: "tokendance", model: MODEL_IDS.tokendance.gpt5CodexMini, reasoning: { enabled: false } },
 ];
 
 // User-selectable models when custom key is enabled.

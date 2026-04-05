@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { isDemoModeActiveServer } from "@/lib/demo-config-server";
 import { isGuestUser } from "@/lib/demo-mode";
+import { isLocalModeWithoutSupabase } from "@/lib/local-dev";
 import { ensureAdminClient, supabaseAdmin } from "@/lib/supabase-admin";
 
 export const dynamic = "force-dynamic";
@@ -59,6 +60,28 @@ async function authenticateUser(request: Request, bodyToken?: string) {
 }
 
 export async function POST(request: Request) {
+  if (isLocalModeWithoutSupabase()) {
+    let payload: GameSessionPayload;
+    try {
+      payload = (await request.json()) as GameSessionPayload;
+    } catch {
+      return NextResponse.json({ error: "Invalid payload" }, { status: 400 });
+    }
+
+    if (payload.action === "create") {
+      return NextResponse.json({
+        success: true,
+        sessionId: `local-dev-${Date.now()}`,
+      });
+    }
+
+    if (payload.action === "update") {
+      return NextResponse.json({ success: true });
+    }
+
+    return NextResponse.json({ error: "Invalid action" }, { status: 400 });
+  }
+
   try {
     ensureAdminClient();
   } catch (error) {

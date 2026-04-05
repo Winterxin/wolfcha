@@ -81,8 +81,8 @@ export class DaySpeechPhase extends GamePhase {
     const difficultyHint = buildDifficultySpeechHint(state.difficulty);
     const totalSeats = state.players.length;
 
-    const todayTranscript = buildTodayTranscript(state, 2000);
-    const selfSpeech = buildPlayerTodaySpeech(state, player, 1400);
+    const todayTranscript = buildTodayTranscript(state, 5000);
+    const selfSpeech = buildPlayerTodaySpeech(state, player, 2500);
 
     const todaySpeakers = new Set<string>();
     const dayStartIndex = getDayStartIndex(state);

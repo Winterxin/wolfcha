@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isLocalModeWithoutSupabase } from "@/lib/local-dev";
 import { ensureAdminClient, supabaseAdmin } from "@/lib/supabase-admin";
 import { isDemoModeActiveServer } from "@/lib/demo-config-server";
 import { isGuestUser } from "@/lib/demo-mode";
@@ -7,6 +8,14 @@ export async function authenticateRequest(request: Request): Promise<
   | { user: { id: string } }
   | { error: NextResponse }
 > {
+  if (isLocalModeWithoutSupabase()) {
+    const guestId = request.headers.get("x-guest-id") || request.headers.get("X-Guest-Id");
+    if (guestId && isGuestUser(guestId)) {
+      return { user: { id: guestId } };
+    }
+    return { user: { id: "guest_local_dev" } };
+  }
+
   try {
     ensureAdminClient();
   } catch (error) {
@@ -44,6 +53,7 @@ export async function authenticateRequest(request: Request): Promise<
 }
 
 export async function requireCredits(userId: string): Promise<boolean> {
+  if (isLocalModeWithoutSupabase()) return true;
   if (await isDemoModeActiveServer()) return true;
 
   try {

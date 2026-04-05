@@ -1,4 +1,5 @@
 import type { DemoModePublicConfigSnapshot } from "@/lib/demo-config";
+import { isLocalModeWithoutSupabase } from "@/lib/local-dev";
 import { ensureAdminClient, supabaseAdmin } from "@/lib/supabase-admin";
 import type { Database } from "@/types/database";
 
@@ -82,6 +83,17 @@ async function loadDemoConfigRow() {
 
 export async function getDemoModeConfigServer(): Promise<DemoModePublicConfigSnapshot> {
   const now = new Date();
+
+  if (isLocalModeWithoutSupabase()) {
+    return {
+      source: "database",
+      enabled: true,
+      active: true,
+      startsAt: null,
+      expiresAt: null,
+      serverNow: now.toISOString(),
+    };
+  }
 
   try {
     ensureAdminClient();
