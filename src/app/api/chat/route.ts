@@ -12,7 +12,7 @@ const DASHSCOPE_API_BASE_URL = "https://dashscope.aliyuncs.com/compatible-mode/v
 const DASHSCOPE_CHAT_COMPLETIONS_URL = `${DASHSCOPE_API_BASE_URL}/chat/completions`;
 
 // API 调用超时时间（毫秒）
-const API_TIMEOUT_MS = 60000;
+const API_TIMEOUT_MS = 120000;
 
 type Provider = "zenmux" | "dashscope" | "tokendance";
 

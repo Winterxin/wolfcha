@@ -14,6 +14,10 @@ import {
 import { getI18n } from "@/i18n/translator";
 
 export class BadgePhase extends GamePhase {
+  private isSpectatorAnchor(state: GameContext["state"], player: Player): boolean {
+    return state.isSpectatorMode === true && player.seat === 0;
+  }
+
   async onEnter(_context: GameContext): Promise<void> {
     return;
   }
@@ -104,7 +108,7 @@ export class BadgePhase extends GamePhase {
     const difficultyHint = buildDifficultyDecisionHint(state.difficulty, player.role);
     const isGenshinMode = !!state.isGenshinMode;
     const persona = buildPersonaSection(player, isGenshinMode);
-    const todayTranscript = buildTodayTranscript(state, 3000);
+    const todayTranscript = buildTodayTranscript(state, this.isSpectatorAnchor(state, player) ? 12000 : 3000);
 
     const { t } = getI18n();
     
@@ -189,7 +193,7 @@ export class BadgePhase extends GamePhase {
     ];
     const system = buildSystemTextFromParts(systemParts);
 
-    const todayTranscript = buildTodayTranscript(state, 3000);
+    const todayTranscript = buildTodayTranscript(state, this.isSpectatorAnchor(state, player) ? 12000 : 3000);
 
     const user = t("prompts.badge.transfer.user", {
       context,

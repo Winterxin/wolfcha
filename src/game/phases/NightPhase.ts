@@ -34,6 +34,8 @@ import { getI18n } from "@/i18n/translator";
 
 const NIGHT_TRANSCRIPT_MAX_CHARS = 4000;
 const NIGHT_SELF_SPEECH_MAX_CHARS = 1500;
+const NIGHT_TRANSCRIPT_MAX_CHARS_SPECTATOR_ANCHOR = 14000;
+const NIGHT_SELF_SPEECH_MAX_CHARS_SPECTATOR_ANCHOR = 6000;
 
 function randomFakeActionDelay(): number {
   const min = DELAY_CONFIG.NIGHT_ROLE_ANIMATION_MIN;
@@ -52,6 +54,10 @@ type NightPhaseRuntime = {
 };
 
 export class NightPhase extends GamePhase {
+  private isSpectatorAnchor(state: GameContext["state"], player: Player): boolean {
+    return state.isSpectatorMode === true && player.seat === 0;
+  }
+
   async onEnter(_context: GameContext): Promise<void> {
     return;
   }
@@ -469,8 +475,17 @@ export class NightPhase extends GamePhase {
   }
 
   private buildNightEnhancements(state: GameContext["state"], player: Player) {
-    const todayTranscript = buildTodayTranscript(state, NIGHT_TRANSCRIPT_MAX_CHARS, { includeDeadSpeech: true });
-    const selfSpeech = buildPlayerTodaySpeech(state, player, NIGHT_SELF_SPEECH_MAX_CHARS);
+    const isSpectatorAnchor = this.isSpectatorAnchor(state, player);
+    const todayTranscript = buildTodayTranscript(
+      state,
+      isSpectatorAnchor ? NIGHT_TRANSCRIPT_MAX_CHARS_SPECTATOR_ANCHOR : NIGHT_TRANSCRIPT_MAX_CHARS,
+      { includeDeadSpeech: true }
+    );
+    const selfSpeech = buildPlayerTodaySpeech(
+      state,
+      player,
+      isSpectatorAnchor ? NIGHT_SELF_SPEECH_MAX_CHARS_SPECTATOR_ANCHOR : NIGHT_SELF_SPEECH_MAX_CHARS
+    );
     const roleKnowHow = getRoleKnowHow(player.role);
     const situationalStrategy = buildSituationalStrategy(state, player);
     return { todayTranscript, selfSpeech, roleKnowHow, situationalStrategy };

@@ -49,6 +49,9 @@ type DaySpeechRuntime = {
 
 export class DaySpeechPhase extends GamePhase {
   private isMovingToNextSpeaker = false;
+  private isSpectatorAnchor(state: GameState, player: Player): boolean {
+    return state.isSpectatorMode === true && player.seat === 0;
+  }
 
   private buildSeerSheriffHardRule(state: GameState, player: Player): string | null {
     if (state.phase !== "DAY_BADGE_SPEECH" || player.role !== "Seer") return null;
@@ -119,9 +122,10 @@ export class DaySpeechPhase extends GamePhase {
     const persona = buildPersonaSection(player, isGenshinMode);
     const difficultyHint = buildDifficultySpeechHint(state.difficulty);
     const totalSeats = state.players.length;
+    const isSpectatorAnchor = this.isSpectatorAnchor(state, player);
 
-    const todayTranscript = buildTodayTranscript(state, 5000);
-    const selfSpeech = buildPlayerTodaySpeech(state, player, 2500);
+    const todayTranscript = buildTodayTranscript(state, isSpectatorAnchor ? 18000 : 5000);
+    const selfSpeech = buildPlayerTodaySpeech(state, player, isSpectatorAnchor ? 8000 : 2500);
 
     const todaySpeakers = new Set<string>();
     const dayStartIndex = getDayStartIndex(state);

@@ -20,7 +20,7 @@ import { useLocalStorageState } from "ahooks";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 
-import { PLAYER_MODELS, isWolfRole, type GameState, type Player, type Phase, type Role, type DevPreset, type ModelRef, type StartGameOptions } from "@/types/game";
+import { PLAYER_MODELS, MODEL_IDS, isWolfRole, type GameState, type Player, type Phase, type Role, type DevPreset, type ModelRef, type StartGameOptions } from "@/types/game";
 import { gameStateAtom, isValidTransition, clearPersistedGameState, isGameInProgress } from "@/store/game-machine";
 import { getGeneratorModel } from "@/lib/api-keys";
 import {
@@ -71,6 +71,12 @@ function getRandomModelRef(): ModelRef {
   const randomIndex = Math.floor(Math.random() * PLAYER_MODELS.length);
   return PLAYER_MODELS[randomIndex];
 }
+
+const SPECTATOR_FIXED_SEAT = 0; // Seat index 0 = "1号位"
+const SPECTATOR_FIXED_MODEL_REF: ModelRef = {
+  provider: "tokendance",
+  model: MODEL_IDS.tokendance.gpt54,
+};
 
 // Re-export for backward compatibility
 export type { DialogueState };
@@ -1410,6 +1416,12 @@ export function useGameLogic() {
       })();
 
       const aiModelRefs = sampleModelRefs(isSpectatorMode ? totalPlayers : totalPlayers - 1);
+      if (isSpectatorMode) {
+        const fixedIndex = aiSeatOrder.indexOf(SPECTATOR_FIXED_SEAT);
+        if (fixedIndex >= 0 && fixedIndex < aiModelRefs.length) {
+          aiModelRefs[fixedIndex] = SPECTATOR_FIXED_MODEL_REF;
+        }
+      }
       const initialPlayers: Player[] = Array.from({ length: totalPlayers }).map((_, seat) => {
         const isHuman = !isSpectatorMode && seat === humanSeat;
         const playerId = makeId();

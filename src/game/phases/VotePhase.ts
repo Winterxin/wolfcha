@@ -42,6 +42,10 @@ type VotePhaseRuntime = {
 };
 
 export class VotePhase extends GamePhase {
+  private isSpectatorAnchor(state: GameState, player: Player): boolean {
+    return state.isSpectatorMode === true && player.seat === 0;
+  }
+
   async onEnter(context: GameContext): Promise<void> {
     const runtime = this.getRuntime(context);
     if (!runtime) return;
@@ -133,9 +137,10 @@ export class VotePhase extends GamePhase {
         p.playerId !== player.playerId &&
         (!eligibleSeats || eligibleSeats.has(p.seat))
     );
+    const isSpectatorAnchor = this.isSpectatorAnchor(state, player);
 
-    const todayTranscript = buildTodayTranscript(state, 10000);
-    const selfSpeech = buildPlayerTodaySpeech(state, player, 2000);
+    const todayTranscript = buildTodayTranscript(state, isSpectatorAnchor ? 24000 : 10000);
+    const selfSpeech = buildPlayerTodaySpeech(state, player, isSpectatorAnchor ? 7000 : 2000);
 
     // Get role-specific strategy tips
     const roleKnowHow = getRoleKnowHow(player.role);
